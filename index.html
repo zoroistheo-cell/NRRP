@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NRRP — City Rules</title>
+<style>
+  :root{
+    --bg:#0c0f14;
+    --panel:#12161d;
+    --panel-2:#171c25;
+    --line:#232a36;
+    --text:#dfe4ec;
+    --muted:#8792a3;
+    --blue:#4f8cff;
+    --blue-dim:#2c4a86;
+    --blue-glow:rgba(79,140,255,0.15);
+    --red:#e0566b;
+    --amber:#d6a24a;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1100px 600px at 85% -10%, rgba(79,140,255,0.08), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    min-height:100vh;
+  }
+  @font-face{
+    font-family:'Inter';
+    src:local('Inter');
+  }
+
+  /* ---------- LAYOUT ---------- */
+  .app{display:flex;min-height:100vh;}
+
+  .sidebar{
+    width:290px;
+    flex-shrink:0;
+    background:var(--panel);
+    border-right:1px solid var(--line);
+    display:flex;
+    flex-direction:column;
+    position:sticky;
+    top:0;
+    height:100vh;
+  }
+  .brand{
+    padding:28px 24px 18px;
+    border-bottom:1px solid var(--line);
+  }
+  .brand-mark{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+  }
+  .brand-mark .city{
+    font-family:'Georgia',serif;
+    font-size:26px;
+    font-weight:700;
+    letter-spacing:0.5px;
+    color:var(--text);
+  }
+  .brand-mark .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--blue);
+    box-shadow:0 0 8px var(--blue);
+  }
+  .brand-sub{
+    margin-top:6px;
+    font-size:12.5px;
+    color:var(--muted);
+    line-height:1.5;
+  }
+
+  .search-wrap{
+    padding:16px 20px;
+    border-bottom:1px solid var(--line);
+  }
+  .search-wrap input{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:9px 12px;
+    border-radius:6px;
+    font-size:13px;
+    outline:none;
+    transition:border-color .15s ease;
+  }
+  .search-wrap input:focus{border-color:var(--blue-dim);}
+  .search-wrap input::placeholder{color:#5b6472;}
+
+  .nav-scroll{
+    overflow-y:auto;
+    flex:1;
+    padding:10px 0 20px;
+  }
+  .nav-group-label{
+    font-size:11px;
+    text-transform:none;
+    color:var(--muted);
+    padding:16px 24px 6px;
+    letter-spacing:0.2px;
+  }
+  .nav-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:8px 24px;
+    cursor:pointer;
+    font-size:13.5px;
+    color:#aab3c0;
+    border-left:2px solid transparent;
+    transition:background .12s ease, color .12s ease, border-color .12s ease;
+  }
+  .nav-item:hover{background:var(--panel-2);color:var(--text);}
+  .nav-item.active{
+    color:var(--text);
+    background:var(--panel-2);
+    border-left-color:var(--blue);
+  }
+  .nav-item .n{
+    color:var(--muted);
+    font-size:11.5px;
+    width:20px;
+    flex-shrink:0;
+  }
+  .nav-item.active .n{color:var(--blue);}
+  .nav-item .lbl{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+
+  .sidebar-foot{
+    padding:16px 24px;
+    border-top:1px solid var(--line);
+    font-size:11.5px;
+    color:#5b6472;
+  }
+
+  /* ---------- MAIN ---------- */
+  main{
+    flex:1;
+    display:flex;
+    justify-content:center;
+    padding:56px 40px 100px;
+  }
+  .content{
+    width:100%;
+    max-width:680px;
+  }
+
+  .progress-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:34px;
+  }
+  .progress-track{
+    flex:1;
+    height:3px;
+    background:var(--line);
+    border-radius:3px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg,var(--blue-dim),var(--blue));
+    width:0%;
+    transition:width .3s ease;
+  }
+  .progress-count{
+    font-size:12px;
+    color:var(--muted);
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .rule-card{
+    display:none;
+    animation:rise .35s ease;
+  }
+  .rule-card.visible{display:block;}
+  @keyframes rise{
+    from{opacity:0;transform:translateY(6px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+
+  .rule-kicker{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .rule-index{
+    font-family:'Georgia',serif;
+    font-size:15px;
+    color:var(--blue);
+  }
+  .rule-category{
+    font-size:12px;
+    color:var(--muted);
+  }
+  .severity-tag{
+    margin-left:auto;
+    font-size:11px;
+    padding:3px 9px;
+    border-radius:20px;
+    border:1px solid var(--line);
+  }
+  .severity-tag.critical{color:var(--red);border-color:rgba(224,86,107,0.4);background:rgba(224,86,107,0.08);}
+  .severity-tag.standard{color:var(--amber);border-color:rgba(214,162,74,0.35);background:rgba(214,162,74,0.07);}
+
+  .rule-title{
+    font-family:'Georgia',serif;
+    font-size:30px;
+    line-height:1.25;
+    margin:0 0 18px;
+    color:#f2f4f8;
+  }
+  .rule-body{
+    font-size:15.5px;
+    line-height:1.7;
+    color:#c3cad6;
+  }
+  .rule-body p{margin:0 0 14px;}
+  .rule-body ul{
+    margin:0 0 14px;
+    padding-left:0;
+    list-style:none;
+  }
+  .rule-body ul li{
+    position:relative;
+    padding-left:20px;
+    margin-bottom:8px;
+    color:#c3cad6;
+  }
+  .rule-body ul li::before{
+    content:"—";
+    position:absolute;
+    left:0;
+    color:var(--blue-dim);
+  }
+  .rule-body .callout{
+    margin-top:20px;
+    padding:14px 16px;
+    background:var(--panel-2);
+    border-left:2px solid var(--blue);
+    border-radius:4px;
+    font-size:14px;
+    color:#aeb6c4;
+  }
+  .rule-body .callout.warn{border-left-color:var(--red);}
+
+  .nav-buttons{
+    display:flex;
+    justify-content:space-between;
+    margin-top:44px;
+    padding-top:24px;
+    border-top:1px solid var(--line);
+  }
+  .nav-btn{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:10px 18px;
+    border-radius:6px;
+    font-size:13.5px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .nav-btn:hover:not(:disabled){border-color:var(--blue-dim);background:#1a2029;}
+  .nav-btn:disabled{opacity:0.3;cursor:default;}
+
+  /* Punishment / info sections styled differently (not part of the numbered flow) */
+  .info-card{display:none;}
+  .info-card.visible{display:block;animation:rise .35s ease;}
+  .punish-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:24px;
+  }
+  .punish-item{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:16px;
+  }
+  .punish-item .lvl{font-size:12px;color:var(--muted);margin-bottom:4px;}
+  .punish-item .name{font-family:'Georgia',serif;font-size:17px;color:#f2f4f8;}
+
+  .safezone-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin:18px 0 24px;
+  }
+  .sz-chip{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:10px 14px;
+    font-size:14px;
+    color:#c3cad6;
+  }
+
+  .welcome-block{
+    text-align:left;
+  }
+  .welcome-block .tagline{
+    display:flex;
+    gap:18px;
+    margin:22px 0 8px;
+    font-size:13px;
+    color:var(--blue);
+    letter-spacing:0.3px;
+  }
+
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:#252c38;border-radius:4px;}
+
+  @media (max-width:820px){
+    .sidebar{
+      position:fixed;
+      left:0;top:0;bottom:0;
+      transform:translateX(-100%);
+      transition:transform .25s ease;
+      z-index:50;
+      width:82%;
+      max-width:320px;
+    }
+    .sidebar.open{transform:translateX(0);}
+    .menu-toggle{
+      display:flex;
+      position:fixed;
+      top:16px;left:16px;
+      z-index:60;
+      width:40px;height:40px;
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:8px;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+    }
+    .menu-toggle span, .menu-toggle span::before, .menu-toggle span::after{
+      content:"";
+      display:block;
+      width:18px;height:2px;
+      background:var(--text);
+      position:relative;
+    }
+    .menu-toggle span::before{position:absolute;top:-6px;}
+    .menu-toggle span::after{position:absolute;top:6px;}
+    main{padding:80px 20px 80px;}
+    .rule-title{font-size:24px;}
+    .punish-grid,.safezone-grid{grid-template-columns:1fr;}
+    .backdrop{
+      display:none;
+      position:fixed;inset:0;
+      background:rgba(0,0,0,0.5);
+      z-index:40;
+    }
+    .backdrop.open{display:block;}
+  }
+  @media (min-width:821px){
+    .menu-toggle{display:none;}
+    .backdrop{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="menu-toggle" onclick="toggleSidebar()"><span></span></div>
+<div class="backdrop" id="backdrop" onclick="toggleSidebar()"></div>
+
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><span class="city">NRRP</span><span class="dot"></span></div>
+      <div class="brand-sub">City Regulations &amp; Roleplay Code<br>Read in order, or jump to any section.</div>
+    </div>
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="Search rules…" oninput="handleSearch(this.value)">
+    </div>
+    <nav class="nav-scroll" id="navScroll"></nav>
+    <div class="sidebar-foot">Ignorance of these rules is not an excuse.</div>
+  </aside>
+
+  <main>
+    <div class="content">
+      <div class="progress-row" id="progressRow">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-count" id="progressCount">1 / 1</div>
+      </div>
+
+      <div id="cardMount"></div>
+
+      <div class="nav-buttons" id="navButtons">
+        <button class="nav-btn" id="prevBtn" onclick="go(-1)">← Previous</button>
+        <button class="nav-btn" id="nextBtn" onclick="go(1)">Next →</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ===================== DATA ===================== */
+const sections = [
+  { type:"welcome", group:"Start Here", label:"Welcome" },
+
+  { type:"rule", group:"Conduct", label:"Respect Everyone", severity:"critical",
+    title:"Respect everyone",
+    body:[
+      "Every member is treated with respect, regardless of role, rank, gang, department, or status within the city.",
+      {list:["Harassment, bullying, and toxic behavior","Hate speech, racism, sexism, homophobia, transphobia, ableism","Trolling, elitism, and baiting other members"]},
+      {callout:"warn", text:"None of the above will be tolerated, in or out of character."}
+    ]},
+
+  { type:"rule", group:"Conduct", label:"No Unnecessary Drama", severity:"standard",
+    title:"Leave drama at the door",
+    body:[
+      "NRRP is a roleplay community first. Personal conflicts don't belong here.",
+      {list:["Starting unnecessary arguments or provoking others","Bringing disputes from other servers into NRRP","Targeting players over past situations","Creating public community drama"]},
+    ]},
+
+  { type:"rule", group:"Conduct", label:"Privacy & Boundaries", severity:"critical",
+    title:"Respect privacy and personal boundaries",
+    body:[
+      "Everyone has the right to keep their personal life personal. Respect the person behind the character.",
+      {list:["Requesting private or sensitive information","Requesting personal photos without consent","Sharing someone else's personal information","Unwanted sexual or suggestive comments","Pressuring or threatening someone to reveal information"]}
+    ]},
+
+  { type:"rule", group:"Conduct", label:"Threats & Doxing", severity:"critical",
+    title:"No real-life threats or doxing",
+    body:[
+      "This is treated as a serious, zero-tolerance violation.",
+      {list:["Threatening real-life harm to any person","Doxing or attempting to expose personal information","Encouraging self-harm","Threatening someone's family or friends","Sharing private information without permission"]},
+      {callout:"warn", text:"Any of the above may result in an immediate permanent ban."}
+    ]},
+
+  { type:"rule", group:"Conduct", label:"Language & NSFW", severity:"critical",
+    title:"Language and content policy",
+    body:[
+      "In-game communication is kept to English and Malayalam, so roleplay stays clear for everyone involved.",
+      "NSFW content is strictly prohibited — this covers text, images, videos, GIFs, links, and DMs involving NRRP members.",
+      {list:["Pornographic or sexually explicit material","Sexual or explicit GIFs","Sexual services or advertisements","Any other inappropriate NSFW content"]}
+    ]},
+
+  { type:"rule", group:"Conduct", label:"Advertising & Scams", severity:"standard",
+    title:"No advertising, scams, or malicious links",
+    body:[
+      {list:["Advertising other servers or unapproved self-promotion","Referral or invite spam","Scams or fraudulent activity","Suspicious or malicious links","Unauthorized business promotions","Advertising through DMs to NRRP members"]}
+    ]},
+
+  { type:"rule", group:"Conduct", label:"Staff Impersonation", severity:"critical",
+    title:"No mini-modding or staff impersonation",
+    body:[
+      "Only authorized NRRP staff may enforce server rules.",
+      {list:["Pretending to be staff or claiming staff permissions you don't have","Issuing fake punishments or threatening fake bans","Giving instructions as if you're official staff","Impersonating staff inside or outside the server"]},
+      {callout:"warn", text:"Staff impersonation is treated as a serious offense."}
+    ]},
+
+  { type:"rule", group:"Conduct", label:"Auto-Mod Bypass", severity:"standard",
+    title:"No auto-moderation bypass",
+    body:[
+      {list:["Altering banned words to avoid detection","Using symbols, spacing, or special characters to slip through filters","Deliberately misspelling prohibited words","Using images or GIFs to bypass filters","Exploiting moderation loopholes"]}
+    ]},
+
+  { type:"rule", group:"Roleplay", label:"RP Standards", severity:"standard",
+    title:"Maintain roleplay standards",
+    body:[
+      "NRRP is a serious roleplay environment — players are expected to act realistically in every situation.",
+      {list:["Breaking character without a valid reason","Ruining another player's roleplay","Forcing unrealistic situations","Abusing game mechanics for an unfair advantage","Using out-of-character information for in-character benefit"]},
+      {callout:"", text:"Additional NRRP roleplay rules may apply to specific departments, gangs, or events."}
+    ]},
+
+  { type:"rule", group:"Roleplay", label:"RDM", severity:"critical",
+    title:"RDM — random deathmatch",
+    body:["Killing or attacking another player without a valid roleplay reason is prohibited."]},
+
+  { type:"rule", group:"Roleplay", label:"VDM", severity:"critical",
+    title:"VDM — vehicle deathmatch",
+    body:["Using a vehicle to intentionally run over or kill players without a valid roleplay reason is prohibited."]},
+
+  { type:"rule", group:"Roleplay", label:"Metagaming", severity:"critical",
+    title:"Metagaming",
+    body:["Using information obtained outside the game to gain an in-game advantage is strictly prohibited."]},
+
+  { type:"rule", group:"Roleplay", label:"Powergaming", severity:"critical",
+    title:"Powergaming",
+    body:["Forcing actions, abilities, or outcomes onto another player without giving them a reasonable opportunity to respond is prohibited."]},
+
+  { type:"rule", group:"Roleplay", label:"Fear RP", severity:"standard",
+    title:"Fear RP",
+    body:["Players must value their character's life and react realistically when faced with serious danger."]},
+
+  { type:"rule", group:"Roleplay", label:"Job Abuse", severity:"standard",
+    title:"Job abuse",
+    body:["Abusing job permissions, vehicles, weapons, equipment, or job-related systems for personal benefit or unfair advantage is prohibited."]},
+
+  { type:"rule", group:"Roleplay", label:"Combat Logging", severity:"critical",
+    title:"Combat logging",
+    body:["Leaving the server during an active RP situation — a fight, arrest, robbery, or other ongoing scene — to avoid its consequences is strictly prohibited."]},
+
+  { type:"rule", group:"Roleplay", label:"Non-Consensual Sexual RP", severity:"critical",
+    title:"Non-consensual sexual roleplay",
+    body:["Any sexual roleplay without the clear consent of everyone involved is strictly prohibited. Sexual harassment or forcing sexual situations onto another player results in severe punishment."]},
+
+  { type:"rule", group:"Roleplay", label:"Lore Breaking", severity:"standard",
+    title:"Lore breaking",
+    body:["Players follow the server's established lore, setting, and story. Actions that unnecessarily break or contradict the RP environment are not allowed."]},
+
+  { type:"rule", group:"Roleplay", label:"Breaking Character", severity:"standard",
+    title:"Breaking character",
+    body:["Players stay in character during active RP. Unnecessary OOC conversation, jokes, or actions that disrupt a scene are prohibited."]},
+
+  { type:"rule", group:"Roleplay", label:"OOC Targeting", severity:"standard",
+    title:"OOC targeting",
+    body:["Using OOC information, personal disagreements, friendships, or conflicts to target another player in-game is prohibited."]},
+
+  { type:"rule", group:"New Life Rule", label:"NLR Basics", severity:"standard",
+    title:"New Life Rule (NLR)",
+    body:[
+      "When NLR is triggered, your character treats the situation as a new life.",
+      {list:["You do not remember the events that directly caused your death","You do not return to the previous situation","You do not seek revenge based on your previous life","You do not share previous-life information with other players","You do not use another character or account to continue the previous situation"]}
+    ]},
+
+  { type:"rule", group:"New Life Rule", label:"NLR Restrictions", severity:"standard",
+    title:"NLR restrictions",
+    body:[
+      "After NLR is triggered, players may not:",
+      {list:["Return to the same active RP situation","Take revenge on players involved","Share information from their previous life","Immediately recover weapons or belongings tied to the situation","Continue the same RP through another character or account"]}
+    ]},
+
+  { type:"safezone" },
+
+  { type:"rule", group:"Server Integrity", label:"Exploiting", severity:"critical",
+    title:"No exploiting",
+    body:["Exploiting bugs, glitches, scripts, cheats, or server vulnerabilities is strictly prohibited. Report any discovered exploit to staff instead of using it."]},
+
+  { type:"rule", group:"Server Integrity", label:"Scamming / Fraud", severity:"standard",
+    title:"No scamming or fraud",
+    body:["Unauthorized scams, transaction abuse, or exploiting server systems for financial gain are prohibited."]},
+
+  { type:"rule", group:"Server Integrity", label:"Spam", severity:"standard",
+    title:"No spam",
+    body:["Spamming messages, commands, mentions, advertisements, or voice channels is not allowed."]},
+
+  { type:"rule", group:"Server Integrity", label:"Personal Information", severity:"critical",
+    title:"No sharing personal information",
+    body:["Do not share, request, expose, or distribute another person's private or personal information."]},
+
+  { type:"rule", group:"Staff & Enforcement", label:"Staff Decisions", severity:"standard",
+    title:"Staff decisions",
+    body:[
+      "Staff are responsible for maintaining order and protecting the community. Members are expected to:",
+      {list:["Follow reasonable staff instructions","Cooperate during investigations","Provide evidence when requested","Avoid arguing about punishments in public channels"]},
+      {callout:"", text:"Disagree with a punishment? Use the official appeal/ticket system instead of creating public drama."}
+    ]},
+
+  { type:"rule", group:"Staff & Enforcement", label:"Rule Updates", severity:"standard",
+    title:"Rule updates",
+    body:["Server rules may be updated or changed at any time. Players are responsible for keeping themselves informed of the current version."]},
+
+  { type:"rule", group:"Staff & Enforcement", label:"Discord Rules", severity:"standard",
+    title:"Discord community rules",
+    body:[
+      "All members must also follow:",
+      {list:["The NRRP Discord community guidelines","Discord's Terms of Service"]},
+      {callout:"", text:"Violating Discord's own policies may also result in action from NRRP staff."}
+    ]},
+
+  { type:"punishment" },
+  { type:"final" },
+
+  { type:"note", group:"Gang Rules", title:"Quick rule summary",
+    body:[
+      "The gang rules below build on the general city rules and apply specifically to gang situations, wars, and territory conflicts.",
+      {list:[
+        "Roleplay comes first — stay in character during every situation",
+        "No RDM, VDM, FailRP, metagaming, or powergaming",
+        "Every conflict needs a valid roleplay reason",
+        "Don't abuse safe zones, crashes, revives, or game mechanics",
+        "Follow member, vehicle, helicopter, and time limits",
+        "Follow staff decisions and never stop RP to argue",
+        "Reports require evidence"
+      ]}
+    ]},
+
+  { type:"rule", group:"Gang RP Basics", label:"Stay In Character", severity:"standard",
+    title:"Stay in character",
+    body:[
+      "Roleplay must stay realistic and immersive at all times.",
+      {list:["Metagaming — using info from Discord, streams, or OOC chat to influence your character — is strictly prohibited","Breaking character during an active situation is prohibited"]}
+    ]},
+
+  { type:"rule", group:"Gang RP Basics", label:"Powergaming", severity:"standard",
+    title:"Powergaming",
+    body:["Using unrealistic actions or game mechanics to gain an unfair advantage is prohibited. Don't force another player into an action they realistically couldn't perform."]},
+
+  { type:"rule", group:"Gang RP Basics", label:"RDM", severity:"critical",
+    title:"Random deathmatch (RDM)",
+    body:[
+      "Killing or attacking another player without a valid roleplay reason is prohibited.",
+      {list:["Every violent situation needs proper roleplay initiation","Random shooting, attacking, or killing civilians is not allowed"]}
+    ]},
+
+  { type:"rule", group:"Gang RP Basics", label:"Fear RP", severity:"standard",
+    title:"Fear RP",
+    body:["Players must value their character's life. If you're seriously outnumbered, surrounded, or held at gunpoint, act accordingly — ignoring a realistic threat may be treated as FailRP."]},
+
+  { type:"rule", group:"Gang RP Basics", label:"NLR for Gangs", severity:"standard",
+    title:"New Life Rule for gangs",
+    body:[
+      "After your character dies and receives a full revive, you must forget the events that directly led to your death.",
+      {list:["You may not return to the same active situation","You may not seek revenge based on information from your previous life","You may not immediately return to assist your gang or friends in the same situation"]}
+    ]},
+
+  { type:"rule", group:"Gang Conflict", label:"Valid Reason Required", severity:"standard",
+    title:"A valid reason is required",
+    body:[
+      "Every gang situation must have a legitimate roleplay reason, such as:",
+      {list:["Gang rivalry","Territory disputes","Previous roleplay conflicts","Business disputes","Hostage situations","Meaningful storyline development"]}
+    ]},
+
+  { type:"rule", group:"Gang Conflict", label:"No Unnecessary Conflict", severity:"standard",
+    title:"No unnecessary conflict",
+    body:[
+      "Gangs may not:",
+      {list:["Randomly attack civilians","Repeatedly harass the same player","Provoke another gang without a valid reason","Create situations simply to obtain kills","Follow players around only to force a conflict"]}
+    ]},
+
+  { type:"rule", group:"Gang Conflict", label:"Gang Chat Restrictions", severity:"standard",
+    title:"Gang chat restrictions",
+    body:[
+      "Gang Chat may be used for routine communication, general gang activities, and non-conflict information.",
+      {callout:"warn", text:"Gang Chat may NOT be used to start a fight, organize an ambush, coordinate an active attack, or trigger a gang situation."}
+    ]},
+
+  { type:"rule", group:"Gang House & Safe Zones", label:"Gang House Rules", severity:"standard",
+    title:"Gang houses are safe zones",
+    body:[
+      "Official Gang Houses are treated as safe zones. Rival gangs may not:",
+      {list:["Enter without a valid roleplay reason","Camp outside the Gang House","Block members from leaving","Bait or provoke players","Start kidnappings, robberies, or shootouts inside the safe zone","Abuse the Gang House to gain an unfair advantage"]}
+    ]},
+
+  { type:"rule", group:"Gang House & Safe Zones", label:"Safe Zone Abuse", severity:"standard",
+    title:"Safe zone abuse",
+    body:["Players may not run into a safe zone simply to escape an active situation. Once a situation has legitimately started, entering a safe zone does not automatically cancel it."]},
+
+  { type:"rule", group:"Gang House & Safe Zones", label:"Gang House Warning Rule", severity:"standard",
+    title:"Gang house warning rule",
+    body:[
+      "Before opening fire near another gang's Gang House, 3 clear warnings must be given, and the opposing gang must have a reasonable opportunity to respond.",
+      {callout:"warn", text:"Opening fire without the required warnings may result in FailRP / gang punishment."}
+    ]},
+
+  { type:"rule", group:"Gang War Procedure", label:"Communication Before War", severity:"standard",
+    title:"Communication before war",
+    body:["A gang may not immediately declare an official Gang War after an initial conflict. Both gangs must first attempt communication and reasonable negotiation before a Gang War can be initiated."]},
+
+  { type:"rule", group:"Gang War Procedure", label:"Pre-War", severity:"standard",
+    title:"Pre-War",
+    body:[
+      "A Pre-War is the first major conflict between two gangs before an official Gang War.",
+      {list:[
+        "If every involved member of the opposing gang is downed and nobody escapes or gets backup, the situation ends — no Gang Meeting is required, and no official Gang War may be declared from it",
+        "If at least one member escapes, survives, or remains active, a Gang Meeting is required before an official Gang War can proceed"
+      ]}
+    ]},
+
+  { type:"rule", group:"Gang War Procedure", label:"Gang Meeting", severity:"standard",
+    title:"Gang meeting",
+    body:[
+      "Maximum attendance is 4 members per gang, and the Gang Leader or Co-Leader must be present.",
+      {list:["No weapons may be drawn","No attacks may take place","No chasing or ambushing is allowed"]}
+    ]},
+
+  { type:"note", group:"Gang War Procedure", title:"War timers",
+    body:[
+      {raw:`<div class="punish-grid">
+        <div class="punish-item"><div class="lvl">Meeting acceptance</div><div class="name">15 minutes</div></div>
+        <div class="punish-item"><div class="lvl">Preparation period</div><div class="name">20 minutes</div></div>
+        <div class="punish-item"><div class="lvl">War confirmation</div><div class="name">10 minutes</div></div>
+      </div>`},
+      {callout:"", text:"Ignoring these timers without a valid reason may result in staff action."}
+    ]},
+
+  { type:"rule", group:"Membership & Limits", label:"Official Gang Requirement", severity:"standard",
+    title:"Official gang requirement",
+    body:["A gang must have at least 5 active members to be recognized as official. Gangs below this minimum may lose access to gang-exclusive benefits or assets."]},
+
+  { type:"note", group:"Membership & Limits", title:"Situation size limits",
+    body:[
+      "Member, vehicle, and helicopter caps by situation type. Bringing extras without staff approval is prohibited.",
+      {raw:`<div class="safezone-grid">
+        <div class="sz-chip">Initial Situation — 35 members / 10 vehicles / 1 heli</div>
+        <div class="sz-chip">Pre-War — 30 members / 8 vehicles / 1 heli</div>
+        <div class="sz-chip">Official Gang War — 15 members / 5 vehicles / 1 heli</div>
+      </div>`}
+    ]},
+
+  { type:"rule", group:"Gang Identity", label:"Identity During Situations", severity:"standard",
+    title:"Stay identifiable during a gang situation",
+    body:[
+      "Official gang clothing and vehicles must be used, and members must remain identifiable. You may not:",
+      {list:["Change into civilian clothing to hide your identity","Change vehicles to avoid identification","Leave and rejoin the same situation under a different identity","Use another gang's clothing or assets to mislead players"]},
+      {callout:"", text:"Once you join a gang situation, you remain involved until it naturally ends."}
+    ]},
+
+  { type:"rule", group:"Vehicles & VDM", label:"VDM", severity:"critical",
+    title:"Vehicle deathmatch (VDM)",
+    body:[
+      "Using a vehicle as a weapon is prohibited — running over or ramming players, killing incapacitated players with a vehicle, or intentionally pitting a player for an unfair advantage.",
+      {callout:"warn", text:"3 confirmed VDM violations results in an automatic server kick."}
+    ]},
+
+  { type:"rule", group:"Vehicles & VDM", label:"VDM During Gang War", severity:"standard",
+    title:"If VDM happens during a Gang War",
+    body:[
+      {list:["Record clear POV footage","Notify Gang Chat","Continue the situation if possible","Submit the evidence to staff afterward"]},
+      {callout:"", text:"If confirmed: the offender may be removed or kicked, and the victim may be revived and allowed to continue."}
+    ]},
+
+  { type:"rule", group:"Revive, Death & Hostage", label:"Standard & Burn Death", severity:"standard",
+    title:"Standard and burn death",
+    body:[
+      "Standard death: use the normal revive option — your inventory is not wiped unless the server mechanic specifically says otherwise.",
+      "Burn death: an automatic respawn may occur, and inventory is lost according to the server system."
+    ]},
+
+  { type:"rule", group:"Revive, Death & Hostage", label:"Hostage Restrictions", severity:"standard",
+    title:"Hostage time limit",
+    body:[
+      "A hostage may be held for a maximum of 45 minutes. After that, they must be:",
+      {list:["Released","Exchanged","Handed over to NRPD","Or resolved through natural roleplay"]}
+    ]},
+
+  { type:"rule", group:"Revive, Death & Hostage", label:"Hostage Exchange", severity:"standard",
+    title:"Hostage exchange for leadership",
+    body:["If a Gang Leader or Co-Leader is taken hostage, the gang may request an exchange. It must happen within 10 minutes of the request, and the situation continues under the same negotiation terms."]},
+
+  { type:"rule", group:"Revive, Death & Hostage", label:"Payment Limit", severity:"standard",
+    title:"Hostage payment limit",
+    body:["The maximum hostage negotiation demand is ₹50,00,000 (50 lakh). Demanding more than this is prohibited."]},
+
+  { type:"rule", group:"Revive, Death & Hostage", label:"Illegal Revive Rule", severity:"standard",
+    title:"Illegal revive hostage rule",
+    body:[
+      "A player may only be taken hostage after an illegal / player revive.",
+      {list:["Players revived by bot, AI, or automatic server revive may not be taken hostage","A player already downed and revived in a scenario may not be intentionally downed again just to continue the hostage situation"]}
+    ]},
+
+  { type:"note", group:"NRPD vs Gangs", title:"NRPD requirements",
+    body:[
+      {raw:`<div class="safezone-grid">
+        <div class="sz-chip">Minimum officers — 7</div>
+        <div class="sz-chip">Maximum officers — all on duty</div>
+        <div class="sz-chip">Maximum standard vehicles — 6</div>
+      </div>`},
+      {callout:"", text:"Additional police vehicles are permitted only when each extra vehicle carries at least 4 officers."}
+    ]},
+
+  { type:"note", group:"NRPD vs Gangs", title:"Gang requirements",
+    body:[
+      {raw:`<div class="safezone-grid">
+        <div class="sz-chip">Minimum gang members — 5</div>
+        <div class="sz-chip">Maximum gang members — 30</div>
+        <div class="sz-chip">Maximum gang vehicles — 8</div>
+      </div>`},
+      {callout:"", text:"No additional members or vehicles may be added without prior staff approval."}
+    ]},
+
+  { type:"rule", group:"NRPD vs Gangs", label:"Hostage During NRPD Situations", severity:"standard",
+    title:"Hostages during NRPD situations",
+    body:[
+      "A gang member may only be taken hostage if their gang has at least 5 active members currently in the city.",
+      {list:["Disconnected members do not count","Dead or incapacitated players cannot be taken hostage","The 45-minute hostage limit still applies"]}
+    ]},
+
+  { type:"rule", group:"Timing & Positioning", label:"Situation Time Rule", severity:"standard",
+    title:"Situation time rule",
+    body:[
+      "No new gang situation may begin after 01:00 AM server time. Situations already underway may continue until naturally completed.",
+      {list:["12:50 AM → new situation starts — allowed","1:10 AM → an existing situation continues — allowed","1:15 AM → a new situation starts — not allowed"]}
+    ]},
+
+  { type:"rule", group:"Timing & Positioning", label:"Rooftop Camping", severity:"standard",
+    title:"Rooftop camping",
+    body:["Rooftops may be used during an active situation, but the maximum holding time is 5 minutes. After that, players must reposition — staying put purely for an unfair advantage is prohibited."]},
+
+  { type:"rule", group:"Timing & Positioning", label:"Position Abuse", severity:"standard",
+    title:"Position abuse",
+    body:["Abusing inaccessible locations, map glitches, unintended spots, or hiding somewhere that couldn't realistically be reached is prohibited."]},
+
+  { type:"rule", group:"Combat Logging & Crashes", label:"Combat Logging", severity:"critical",
+    title:"Combat logging",
+    body:["Leaving the server during an active situation to avoid death, arrest, hostage roleplay, losing items, losing a fight, or police interaction is strictly prohibited."]},
+
+  { type:"rule", group:"Combat Logging & Crashes", label:"Game Crash", severity:"standard",
+    title:"Game crash",
+    body:[
+      "If your game crashes during a situation, reconnect as soon as possible and return to the situation fairly — don't use the crash as an excuse to escape.",
+      {callout:"", text:"If the server places you at a garage: take a drag revive, return to your Gang House, and rejoin only when the situation allows."}
+    ]},
+
+  { type:"rule", group:"Other Conduct", label:"Job Abuse", severity:"standard",
+    title:"Job abuse",
+    body:[
+      "Abusing jobs to gain an unfair roleplay advantage is prohibited — switching jobs just for restricted equipment, using job vehicles for gang activity, or using emergency mechanics to escape a situation.",
+      {callout:"warn", text:"Repeated job abuse escalates: Job Removal → Gang Punishment → Temporary Ban → Permanent Ban."}
+    ]},
+
+  { type:"rule", group:"Other Conduct", label:"Non-Consensual Sexual RP", severity:"critical",
+    title:"Non-consensual sexual roleplay",
+    body:["Forced sexual roleplay, sexual harassment through roleplay, sexual threats, or using mechanics to force a sexual scenario are strictly prohibited and may result in immediate severe punishment."]},
+
+  { type:"rule", group:"Other Conduct", label:"OOC Targeting", severity:"standard",
+    title:"OOC targeting",
+    body:["Using OOC information or personal disputes to target another player in-game is prohibited. Keep Discord arguments, personal disagreements, and OOC information completely separate from IC roleplay."]},
+
+  { type:"rule", group:"Other Conduct", label:"Daily Situation Limit", severity:"standard",
+    title:"Daily gang situation limit",
+    body:["Each gang may participate in a maximum of 2 gang situations per day. Exceeding this without staff approval may result in gang punishment."]},
+
+  { type:"rule", group:"Reporting & Staff", label:"Reporting & Evidence", severity:"standard",
+    title:"Reporting and evidence",
+    body:[
+      "If another player breaks a rule during an active situation, do not stop the RP to argue.",
+      {list:["Continue the roleplay","Record clear evidence","Complete the situation","Submit a report afterward"]},
+      {callout:"", text:"Clear POV footage is required where applicable — edited or incomplete footage may be rejected, and staff decisions are final."}
+    ]},
+
+  { type:"rule", group:"Reporting & Staff", label:"Staff & Admin Rules", severity:"standard",
+    title:"Contacting staff",
+    body:[
+      "Do not contact staff during an active situation just to argue about rules. Request immediate assistance only for:",
+      {list:["Server bugs","Game-breaking glitches","Technical problems preventing roleplay","Serious situations that cannot continue normally"]},
+      {callout:"", text:"Depending on severity, violations may result in a warning, situation cancellation, player removal, gang punishment, gang suspension, temporary ban, or permanent ban."}
+    ]},
+
+  { type:"note", group:"Penalties", title:"Basic RP penalties",
+    body:[
+      "Violations involving NLR, Fear RP, FailRP, or other basic RP rules escalate as follows:",
+      {raw:`<div class="punish-grid">
+        <div class="punish-item"><div class="lvl">1st violation</div><div class="name">2-Day Ban</div></div>
+        <div class="punish-item"><div class="lvl">2nd violation</div><div class="name">5-Day Ban</div></div>
+        <div class="punish-item"><div class="lvl">3rd violation</div><div class="name">Permanent Ban</div></div>
+      </div>`},
+      {callout:"warn", text:"Severe verbal abuse — parental abuse, extreme vulgarity, or highly offensive harassment — may result in an immediate server ban with no warning required."}
+    ]},
+
+  { type:"gangfinal" },
+];
+
+/* Assign continuous numbers only to "rule" type entries */
+let ruleCounter = 0;
+sections.forEach(s=>{ if(s.type==="rule"){ ruleCounter++; s.num = ruleCounter; } });
+const totalRules = ruleCounter;
+
+/* ===================== RENDER NAV ===================== */
+const navScroll = document.getElementById("navScroll");
+let currentGroup = null;
+sections.forEach((s, i)=>{
+  if((s.type==="rule" || s.type==="note") && s.group !== currentGroup){
+    currentGroup = s.group;
+    const label = document.createElement("div");
+    label.className = "nav-group-label";
+    label.textContent = currentGroup;
+    navScroll.appendChild(label);
+  }
+  const item = document.createElement("div");
+  item.className = "nav-item";
+  item.dataset.index = i;
+  item.onclick = ()=>{ showIndex(i); if(window.innerWidth<=820) toggleSidebar(true); };
+
+  let numText = "";
+  if(s.type==="rule") numText = String(s.num).padStart(2,"0");
+  else if(s.type==="welcome") numText = "—";
+  else if(s.type==="safezone") numText = "SZ";
+  else if(s.type==="punishment") numText = "⚖";
+  else if(s.type==="final") numText = "✓";
+  else if(s.type==="note") numText = "i";
+  else if(s.type==="gangfinal") numText = "✓";
+
+  const labelText = s.type==="rule" ? s.title
+    : s.type==="welcome" ? "Welcome"
+    : s.type==="safezone" ? "Safe Zones"
+    : s.type==="punishment" ? "Punishment System"
+    : s.type==="final" ? "Final Notice"
+    : s.type==="note" ? s.title
+    : s.type==="gangfinal" ? "Final Notice"
+    : "Section";
+
+  item.innerHTML = `<span class="n">${numText}</span><span class="lbl">${labelText}</span>`;
+  item.dataset.search = (labelText + " " + (s.body ? JSON.stringify(s.body) : "")).toLowerCase();
+  navScroll.appendChild(item);
+});
+
+/* ===================== RENDER CARD BODY HELPERS ===================== */
+function renderBody(body){
+  if(!body) return "";
+  return body.map(part=>{
+    if(typeof part === "string"){
+      return `<p>${part}</p>`;
+    } else if(part.list){
+      return `<ul>${part.list.map(li=>`<li>${li}</li>`).join("")}</ul>`;
+    } else if(part.callout !== undefined){
+      const cls = part.callout === "warn" ? "callout warn" : "callout";
+      return `<div class="${cls}">${part.text}</div>`;
+    } else if(part.raw !== undefined){
+      return part.raw;
+    }
+    return "";
+  }).join("");
+}
+
+function renderCard(s){
+  if(s.type === "rule"){
+    const sevLabel = s.severity === "critical" ? "Zero tolerance" : "Standard";
+    return `
+      <div class="rule-kicker">
+        <span class="rule-index">§${String(s.num).padStart(2,"0")}</span>
+        <span class="rule-category">${s.group}</span>
+        <span class="severity-tag ${s.severity}">${sevLabel}</span>
+      </div>
+      <h1 class="rule-title">${s.title}</h1>
+      <div class="rule-body">${renderBody(s.body)}</div>
+    `;
+  }
+  if(s.type === "welcome"){
+    return `
+      <div class="welcome-block">
+        <div class="rule-kicker"><span class="rule-category">NRRP</span></div>
+        <h1 class="rule-title">Welcome to the city</h1>
+        <div class="rule-body">
+          <p>These rules exist to keep NRRP a safe, respectful, and realistic roleplay environment for everyone. By joining and participating, you're responsible for understanding and following them.</p>
+          <p>Claiming you were unaware of a rule is never accepted as an excuse — read through at your own pace, or jump straight to a section using the list on the left.</p>
+          <div class="tagline">
+            <span>RESPECT</span><span>ROLEPLAY</span><span>RESPONSIBILITY</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  if(s.type === "safezone"){
+    return `
+      <div class="rule-kicker"><span class="rule-category">Roleplay</span></div>
+      <h1 class="rule-title">Safe zones</h1>
+      <div class="rule-body">
+        <p>The following locations are designated safe zones, where RDM, VDM, and unnecessary hostility are never permitted:</p>
+        <div class="safezone-grid">
+          <div class="sz-chip">Medical Centres</div>
+          <div class="sz-chip">Police Departments</div>
+          <div class="sz-chip">Garages</div>
+          <div class="sz-chip">Job Locations</div>
+          <div class="sz-chip">Event Locations</div>
+        </div>
+        <ul>
+          <li>No random shooting or weapon abuse inside a safe zone</li>
+          <li>Do not initiate unnecessary conflict inside a safe zone</li>
+          <li>Do not use a safe zone to escape an active RP situation</li>
+          <li>Do not bait players into a safe zone to dodge RP consequences</li>
+        </ul>
+        <div class="callout">Event locations may carry special rules announced by staff at the time.</div>
+      </div>
+    `;
+  }
+  if(s.type === "punishment"){
+    return `
+      <div class="rule-kicker"><span class="rule-category">Enforcement</span></div>
+      <h1 class="rule-title">Punishment system</h1>
+      <div class="rule-body">
+        <p>Depending on the severity and frequency of a violation, staff may issue any of the following. Severe violations can skip straight to a ban, and repeat violations escalate.</p>
+        <div class="punish-grid">
+          <div class="punish-item"><div class="lvl">Level 1</div><div class="name">Warning</div></div>
+          <div class="punish-item"><div class="lvl">Level 2</div><div class="name">Timeout / Mute</div></div>
+          <div class="punish-item"><div class="lvl">Level 3</div><div class="name">Kick</div></div>
+          <div class="punish-item"><div class="lvl">Level 4</div><div class="name">Temporary Ban</div></div>
+          <div class="punish-item"><div class="lvl">Level 5</div><div class="name">Permanent Ban</div></div>
+        </div>
+        <div class="callout warn">NRRP takes a zero-tolerance approach to serious harassment, discrimination, doxing, real-life threats, NSFW content, scams, and staff impersonation.</div>
+      </div>
+    `;
+  }
+  if(s.type === "final"){
+    return `
+      <div class="rule-kicker"><span class="rule-category">NRRP Staff Team</span></div>
+      <h1 class="rule-title">Respect the city</h1>
+      <div class="rule-body">
+        <p>Staff reserve the right to act on behavior that seriously damages the community, even where it isn't explicitly listed above.</p>
+        <p>These rules exist to protect a serious, realistic, fair, and enjoyable roleplay experience for everyone who calls NRRP home.</p>
+        <div class="callout">Respect the city. Respect the community. Respect the rules.</div>
+      </div>
+    `;
+  }
+  if(s.type === "note"){
+    return `
+      <div class="rule-kicker"><span class="rule-category">${s.group}</span></div>
+      <h1 class="rule-title">${s.title}</h1>
+      <div class="rule-body">${renderBody(s.body)}</div>
+    `;
+  }
+  if(s.type === "gangfinal"){
+    return `
+      <div class="rule-kicker"><span class="rule-category">NRRP Management</span></div>
+      <h1 class="rule-title">Roleplay first. Fair play always.</h1>
+      <div class="rule-body">
+        <p>By participating in NRRP's gang scene, every player agrees to follow these rules. Enforcement is based on evidence, situation context, roleplay quality, and severity.</p>
+        <ul>
+          <li>Do not look for loopholes</li>
+          <li>Do not stop RP to argue</li>
+          <li>Respect other players and staff</li>
+        </ul>
+        <div class="callout warn">Roleplay first. Fair play always.</div>
+      </div>
+    `;
+  }
+  return "";
+}
+
+/* ===================== STATE / NAVIGATION ===================== */
+let current = 0;
+const mount = document.getElementById("cardMount");
+const progressFill = document.getElementById("progressFill");
+const progressCount = document.getElementById("progressCount");
+
+function showIndex(i){
+  current = Math.max(0, Math.min(sections.length-1, i));
+  mount.innerHTML = `<div class="rule-card visible">${renderCard(sections[current])}</div>`;
+
+  // progress based on rule position among rules, fallback to overall index
+  const s = sections[current];
+  const pct = ((current+1)/sections.length)*100;
+  progressFill.style.width = pct + "%";
+  if(s.type === "rule"){
+    progressCount.textContent = `Rule ${s.num} of ${totalRules}`;
+  } else {
+    progressCount.textContent = `Section ${current+1} of ${sections.length}`;
+  }
+
+  document.querySelectorAll(".nav-item").forEach(el=>{
+    el.classList.toggle("active", parseInt(el.dataset.index) === current);
+  });
+  const activeEl = document.querySelector(".nav-item.active");
+  if(activeEl) activeEl.scrollIntoView({block:"nearest"});
+
+  document.getElementById("prevBtn").disabled = current === 0;
+  document.getElementById("nextBtn").disabled = current === sections.length-1;
+  document.getElementById("nextBtn").textContent = current === sections.length-1 ? "End" : "Next →";
+
+  window.scrollTo({top:0, behavior:"instant"});
+}
+
+function go(delta){
+  showIndex(current + delta);
+}
+
+function handleSearch(query){
+  const q = query.trim().toLowerCase();
+  document.querySelectorAll(".nav-item").forEach(el=>{
+    if(!q){ el.style.display = "flex"; return; }
+    el.style.display = el.dataset.search.includes(q) ? "flex" : "none";
+  });
+}
+
+function toggleSidebar(forceClose){
+  const sb = document.getElementById("sidebar");
+  const bd = document.getElementById("backdrop");
+  if(forceClose){ sb.classList.remove("open"); bd.classList.remove("open"); return; }
+  sb.classList.toggle("open");
+  bd.classList.toggle("open");
+}
+
+document.addEventListener("keydown", (e)=>{
+  if(e.key === "ArrowRight") go(1);
+  if(e.key === "ArrowLeft") go(-1);
+});
+
+showIndex(0);
+</script>
+
+</body>
+</html>
