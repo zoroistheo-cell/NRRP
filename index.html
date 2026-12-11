@@ -581,9 +581,28 @@ const H="Revive, Death & Hostage";
 /* 45-minute references -> 30 */
 sections.forEach(s=>{ if(s.body) s.body=JSON.parse(JSON.stringify(s.body).replace(/45-minute/g,"30-minute")); });
 
+/* Citizen rules */
+const C="Citizen Rules", CS="Citizen Sits";
+sections.push(
+ S(C,"Citizen Weapons","1. Citizens may use only the AP Pistol",[
+  "Citizens are allowed to use the AP Pistol only.",
+  {callout:"warn",text:"ARs (assault rifles) are not allowed for citizens."}]),
+ S(CS,"Who Can Take Sits","2. Who can take Citizen Sits",[
+  "Both citizens and gang members may take Citizen Sits.",
+  "Once a gang member, always considered a gang member during Citizen Sit situations."]),
+ S(CS,"Member Limit","3. Maximum 5 members",["A maximum of 5 members is allowed in a Citizen Sit. Bringing more than 5 is prohibited."]),
+ S(CS,"No GROZA","4. No GROZA",["Using the GROZA during any Citizen Sit situation is strictly prohibited."]),
+ S(CS,"No Intimidation","5. No threats or intimidation",["Threatening or intimidating players using gang power or numbers is prohibited."]),
+ S(CS,"Proper RP","6. Maintain proper RP",["All players must maintain proper RP during Citizen Sits."]),
+ S(CS,"No Interference","7. No interference",["No unnecessary interference is allowed during ongoing Sits."]),
+ S(CS,"Reporting","8. Violations and reporting",[
+  {list:["If an admin witnesses a violation, immediate staff action may be taken","If no admin witnesses it, submit a Discord ticket with valid evidence"]}])
+);
+
 /* ===== CATEGORIES ===== */
 const cats=[
  {id:"conduct",name:"Community conduct",desc:"How members treat each other, in and out of the city.",groups:["Conduct"]},
+ {id:"citizen",name:"Citizen rules",desc:"Citizen weapons and Citizen Sit rules.",groups:["Citizen Rules","Citizen Sits"]},
  {id:"roleplay",name:"Roleplay",desc:"RDM, VDM, powergaming, safe zones, and everyday RP standards.",groups:["Roleplay"],extra:["safezone"]},
  {id:"death",name:"Death & NLR",desc:"What happens after your character goes down.",groups:["New Life Rule"]},
  {id:"server",name:"Server & staff",desc:"Exploits, spam, staff decisions, and punishments.",groups:["Server Integrity","Staff & Enforcement"],extra:["punishment","final"]},
