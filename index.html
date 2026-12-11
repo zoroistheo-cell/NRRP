@@ -2,420 +2,81 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NRRP — City Rules</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NRRP City Rules</title>
 <style>
-  :root{
-    --bg:#0c0f14;
-    --panel:#12161d;
-    --panel-2:#171c25;
-    --line:#232a36;
-    --text:#dfe4ec;
-    --muted:#8792a3;
-    --blue:#4f8cff;
-    --blue-dim:#2c4a86;
-    --blue-glow:rgba(79,140,255,0.15);
-    --red:#e0566b;
-    --amber:#d6a24a;
-  }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    background:
-      radial-gradient(1100px 600px at 85% -10%, rgba(79,140,255,0.08), transparent 60%),
-      var(--bg);
-    color:var(--text);
-    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-    min-height:100vh;
-  }
-  @font-face{
-    font-family:'Inter';
-    src:local('Inter');
-  }
-
-  /* ---------- LAYOUT ---------- */
-  .app{display:flex;min-height:100vh;}
-
-  .sidebar{
-    width:290px;
-    flex-shrink:0;
-    background:var(--panel);
-    border-right:1px solid var(--line);
-    display:flex;
-    flex-direction:column;
-    position:sticky;
-    top:0;
-    height:100vh;
-  }
-  .brand{
-    padding:28px 24px 18px;
-    border-bottom:1px solid var(--line);
-  }
-  .brand-mark{
-    display:flex;
-    align-items:baseline;
-    gap:8px;
-  }
-  .brand-mark .city{
-    font-family:'Georgia',serif;
-    font-size:26px;
-    font-weight:700;
-    letter-spacing:0.5px;
-    color:var(--text);
-  }
-  .brand-mark .dot{
-    width:7px;height:7px;border-radius:50%;
-    background:var(--blue);
-    box-shadow:0 0 8px var(--blue);
-  }
-  .brand-sub{
-    margin-top:6px;
-    font-size:12.5px;
-    color:var(--muted);
-    line-height:1.5;
-  }
-
-  .search-wrap{
-    padding:16px 20px;
-    border-bottom:1px solid var(--line);
-  }
-  .search-wrap input{
-    width:100%;
-    background:var(--panel-2);
-    border:1px solid var(--line);
-    color:var(--text);
-    padding:9px 12px;
-    border-radius:6px;
-    font-size:13px;
-    outline:none;
-    transition:border-color .15s ease;
-  }
-  .search-wrap input:focus{border-color:var(--blue-dim);}
-  .search-wrap input::placeholder{color:#5b6472;}
-
-  .nav-scroll{
-    overflow-y:auto;
-    flex:1;
-    padding:10px 0 20px;
-  }
-  .nav-group-label{
-    font-size:11px;
-    text-transform:none;
-    color:var(--muted);
-    padding:16px 24px 6px;
-    letter-spacing:0.2px;
-  }
-  .nav-item{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    padding:8px 24px;
-    cursor:pointer;
-    font-size:13.5px;
-    color:#aab3c0;
-    border-left:2px solid transparent;
-    transition:background .12s ease, color .12s ease, border-color .12s ease;
-  }
-  .nav-item:hover{background:var(--panel-2);color:var(--text);}
-  .nav-item.active{
-    color:var(--text);
-    background:var(--panel-2);
-    border-left-color:var(--blue);
-  }
-  .nav-item .n{
-    color:var(--muted);
-    font-size:11.5px;
-    width:20px;
-    flex-shrink:0;
-  }
-  .nav-item.active .n{color:var(--blue);}
-  .nav-item .lbl{
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap;
-  }
-
-  .sidebar-foot{
-    padding:16px 24px;
-    border-top:1px solid var(--line);
-    font-size:11.5px;
-    color:#5b6472;
-  }
-
-  /* ---------- MAIN ---------- */
-  main{
-    flex:1;
-    display:flex;
-    justify-content:center;
-    padding:56px 40px 100px;
-  }
-  .content{
-    width:100%;
-    max-width:680px;
-  }
-
-  .progress-row{
-    display:flex;
-    align-items:center;
-    gap:14px;
-    margin-bottom:34px;
-  }
-  .progress-track{
-    flex:1;
-    height:3px;
-    background:var(--line);
-    border-radius:3px;
-    overflow:hidden;
-  }
-  .progress-fill{
-    height:100%;
-    background:linear-gradient(90deg,var(--blue-dim),var(--blue));
-    width:0%;
-    transition:width .3s ease;
-  }
-  .progress-count{
-    font-size:12px;
-    color:var(--muted);
-    white-space:nowrap;
-    font-variant-numeric:tabular-nums;
-  }
-
-  .rule-card{
-    display:none;
-    animation:rise .35s ease;
-  }
-  .rule-card.visible{display:block;}
-  @keyframes rise{
-    from{opacity:0;transform:translateY(6px);}
-    to{opacity:1;transform:translateY(0);}
-  }
-
-  .rule-kicker{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    margin-bottom:14px;
-  }
-  .rule-index{
-    font-family:'Georgia',serif;
-    font-size:15px;
-    color:var(--blue);
-  }
-  .rule-category{
-    font-size:12px;
-    color:var(--muted);
-  }
-  .severity-tag{
-    margin-left:auto;
-    font-size:11px;
-    padding:3px 9px;
-    border-radius:20px;
-    border:1px solid var(--line);
-  }
-  .severity-tag.critical{color:var(--red);border-color:rgba(224,86,107,0.4);background:rgba(224,86,107,0.08);}
-  .severity-tag.standard{color:var(--amber);border-color:rgba(214,162,74,0.35);background:rgba(214,162,74,0.07);}
-
-  .rule-title{
-    font-family:'Georgia',serif;
-    font-size:30px;
-    line-height:1.25;
-    margin:0 0 18px;
-    color:#f2f4f8;
-  }
-  .rule-body{
-    font-size:15.5px;
-    line-height:1.7;
-    color:#c3cad6;
-  }
-  .rule-body p{margin:0 0 14px;}
-  .rule-body ul{
-    margin:0 0 14px;
-    padding-left:0;
-    list-style:none;
-  }
-  .rule-body ul li{
-    position:relative;
-    padding-left:20px;
-    margin-bottom:8px;
-    color:#c3cad6;
-  }
-  .rule-body ul li::before{
-    content:"—";
-    position:absolute;
-    left:0;
-    color:var(--blue-dim);
-  }
-  .rule-body .callout{
-    margin-top:20px;
-    padding:14px 16px;
-    background:var(--panel-2);
-    border-left:2px solid var(--blue);
-    border-radius:4px;
-    font-size:14px;
-    color:#aeb6c4;
-  }
-  .rule-body .callout.warn{border-left-color:var(--red);}
-
-  .nav-buttons{
-    display:flex;
-    justify-content:space-between;
-    margin-top:44px;
-    padding-top:24px;
-    border-top:1px solid var(--line);
-  }
-  .nav-btn{
-    background:var(--panel-2);
-    border:1px solid var(--line);
-    color:var(--text);
-    padding:10px 18px;
-    border-radius:6px;
-    font-size:13.5px;
-    cursor:pointer;
-    display:flex;
-    align-items:center;
-    gap:8px;
-    transition:border-color .15s ease, background .15s ease;
-  }
-  .nav-btn:hover:not(:disabled){border-color:var(--blue-dim);background:#1a2029;}
-  .nav-btn:disabled{opacity:0.3;cursor:default;}
-
-  /* Punishment / info sections styled differently (not part of the numbered flow) */
-  .info-card{display:none;}
-  .info-card.visible{display:block;animation:rise .35s ease;}
-  .punish-grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:12px;
-    margin-top:24px;
-  }
-  .punish-item{
-    background:var(--panel-2);
-    border:1px solid var(--line);
-    border-radius:8px;
-    padding:16px;
-  }
-  .punish-item .lvl{font-size:12px;color:var(--muted);margin-bottom:4px;}
-  .punish-item .name{font-family:'Georgia',serif;font-size:17px;color:#f2f4f8;}
-
-  .safezone-grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:10px;
-    margin:18px 0 24px;
-  }
-  .sz-chip{
-    background:var(--panel-2);
-    border:1px solid var(--line);
-    border-radius:6px;
-    padding:10px 14px;
-    font-size:14px;
-    color:#c3cad6;
-  }
-
-  .welcome-block{
-    text-align:left;
-  }
-  .welcome-block .tagline{
-    display:flex;
-    gap:18px;
-    margin:22px 0 8px;
-    font-size:13px;
-    color:var(--blue);
-    letter-spacing:0.3px;
-  }
-
-  ::-webkit-scrollbar{width:8px;}
-  ::-webkit-scrollbar-track{background:transparent;}
-  ::-webkit-scrollbar-thumb{background:#252c38;border-radius:4px;}
-
-  @media (max-width:820px){
-    .sidebar{
-      position:fixed;
-      left:0;top:0;bottom:0;
-      transform:translateX(-100%);
-      transition:transform .25s ease;
-      z-index:50;
-      width:82%;
-      max-width:320px;
-    }
-    .sidebar.open{transform:translateX(0);}
-    .menu-toggle{
-      display:flex;
-      position:fixed;
-      top:16px;left:16px;
-      z-index:60;
-      width:40px;height:40px;
-      background:var(--panel);
-      border:1px solid var(--line);
-      border-radius:8px;
-      align-items:center;
-      justify-content:center;
-      cursor:pointer;
-    }
-    .menu-toggle span, .menu-toggle span::before, .menu-toggle span::after{
-      content:"";
-      display:block;
-      width:18px;height:2px;
-      background:var(--text);
-      position:relative;
-    }
-    .menu-toggle span::before{position:absolute;top:-6px;}
-    .menu-toggle span::after{position:absolute;top:6px;}
-    main{padding:80px 20px 80px;}
-    .rule-title{font-size:24px;}
-    .punish-grid,.safezone-grid{grid-template-columns:1fr;}
-    .backdrop{
-      display:none;
-      position:fixed;inset:0;
-      background:rgba(0,0,0,0.5);
-      z-index:40;
-    }
-    .backdrop.open{display:block;}
-  }
-  @media (min-width:821px){
-    .menu-toggle{display:none;}
-    .backdrop{display:none;}
-  }
+:root{color-scheme:dark;--bg:#17191d;--surface:#202328;--ink:#e6e8eb;--muted:#9aa1ab;--line:#2f333a;--accent:#5b9dff;--accent-soft:#1d2b42;--crit:#ff7b72;--crit-soft:#3a2326;--warn:#e3b341;--warn-soft:#352f1b;}
+*{box-sizing:border-box}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Iowan Old Style",Palatino,Georgia,serif;line-height:1.25;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;gap:16px;align-items:center}
+.logo{font:700 20px Georgia,serif;letter-spacing:.02em;cursor:pointer;background:none;border:0;padding:0}
+.logo span{color:var(--accent)}
+.search{flex:1;max-width:420px;margin-left:auto}
+.search input{width:100%;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
+.tabs{max-width:1100px;margin:0 auto;padding:0 20px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;color:var(--muted);white-space:nowrap;font-weight:500}
+.tabs button[aria-current=true]{color:var(--accent);border-color:var(--accent);font-weight:700}
+main{max-width:1100px;margin:0 auto;padding:28px 20px 80px}
+.hero{max-width:640px;margin-bottom:28px}
+.hero h1{font-size:34px;margin-bottom:10px}
+.hero p{color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tile{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.tile:hover{border-color:var(--accent)}
+.tile h3{font-size:18px;margin-bottom:6px}
+.tile p{margin:0 0 10px;color:var(--muted);font-size:14px}
+.tile small{color:var(--accent);font-weight:600}
+.cathead{margin-bottom:22px;max-width:680px}
+.cathead h1{font-size:30px;margin-bottom:6px}
+.cathead p{margin:0;color:var(--muted)}
+.layout{display:grid;grid-template-columns:200px 1fr;gap:36px}
+.toc{position:sticky;top:110px;align-self:start;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line)}
+.toc a:hover{color:var(--accent);border-color:var(--accent)}
+.sub{margin:0 0 34px}
+.sub>h2{font-size:20px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+details{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+summary{list-style:none;cursor:pointer;padding:13px 16px;display:flex;gap:10px;align-items:center;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;color:var(--muted);font-size:20px;line-height:1}
+details[open] summary::after{content:"–"}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--line);flex:none}
+.dot.critical{background:var(--crit)}
+.tag{font-size:12px;font-weight:600;color:var(--crit);background:var(--crit-soft);padding:2px 8px;border-radius:99px}
+.new{font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:99px}
+.body{padding:0 16px 14px;max-width:70ch}
+.body p{margin:0 0 10px}
+.body ul{margin:0 0 10px;padding-left:20px}
+.body li{margin-bottom:4px}
+.callout{padding:10px 14px;border-radius:8px;background:var(--accent-soft);margin:10px 0}
+.callout.warn{background:var(--warn-soft);color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px}
+.chip b{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.results .hit{margin-bottom:8px}
+.hit-cat{font-size:12px;color:var(--muted);margin:14px 0 4px}
+.empty{color:var(--muted);padding:30px 0}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.toc{display:none}.hero h1{font-size:28px}}
+@media(prefers-reduced-motion:no-preference){details[open] .body{animation:in .15s ease-out}@keyframes in{from{opacity:0}to{opacity:1}}}
 </style>
 </head>
 <body>
-
-<div class="menu-toggle" onclick="toggleSidebar()"><span></span></div>
-<div class="backdrop" id="backdrop" onclick="toggleSidebar()"></div>
-
-<div class="app">
-
-  <aside class="sidebar" id="sidebar">
-    <div class="brand">
-      <div class="brand-mark"><span class="city">NRRP</span><span class="dot"></span></div>
-      <div class="brand-sub">City Regulations &amp; Roleplay Code<br>Read in order, or jump to any section.</div>
-    </div>
-    <div class="search-wrap">
-      <input type="text" id="searchInput" placeholder="Search rules…" oninput="handleSearch(this.value)">
-    </div>
-    <nav class="nav-scroll" id="navScroll"></nav>
-    <div class="sidebar-foot">Ignorance of these rules is not an excuse.</div>
-  </aside>
-
-  <main>
-    <div class="content">
-      <div class="progress-row" id="progressRow">
-        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-        <div class="progress-count" id="progressCount">1 / 1</div>
-      </div>
-
-      <div id="cardMount"></div>
-
-      <div class="nav-buttons" id="navButtons">
-        <button class="nav-btn" id="prevBtn" onclick="go(-1)">← Previous</button>
-        <button class="nav-btn" id="nextBtn" onclick="go(1)">Next →</button>
-      </div>
-    </div>
-  </main>
-</div>
+<header class="top">
+  <div class="bar">
+    <button class="logo" onclick="location.hash=''">NR<span>RP</span></button>
+    <div class="search"><input id="q" type="search" placeholder="Search all rules" aria-label="Search all rules"></div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Rule categories"></nav>
+</header>
+<main id="view"></main>
 
 <script>
-/* ===================== DATA ===================== */
+/* ===== DATA (original rules) ===== */
 const sections = [
   { type:"welcome", group:"Start Here", label:"Welcome" },
 
@@ -864,232 +525,128 @@ const sections = [
   { type:"gangfinal" },
 ];
 
-/* Assign continuous numbers only to "rule" type entries */
-let ruleCounter = 0;
-sections.forEach(s=>{ if(s.type==="rule"){ ruleCounter++; s.num = ruleCounter; } });
-const totalRules = ruleCounter;
+/* ===== RULE UPDATES ===== */
+const S = (group,label,title,body,severity="standard",isNew=true)=>({type:"rule",group,label,title,body,severity,isNew});
+const drop = (group,label)=>{const i=sections.findIndex(s=>s.group===group&&s.label===label); if(i>-1) sections.splice(i,1);};
+const put = (entry,afterGroup,afterLabel)=>{
+  const i=sections.findIndex(s=>s.group===afterGroup&&(s.label===afterLabel||s.title===afterLabel));
+  sections.splice(i>-1?i+1:sections.length,0,entry);
+};
 
-/* ===================== RENDER NAV ===================== */
-const navScroll = document.getElementById("navScroll");
-let currentGroup = null;
-sections.forEach((s, i)=>{
-  if((s.type==="rule" || s.type==="note") && s.group !== currentGroup){
-    currentGroup = s.group;
-    const label = document.createElement("div");
-    label.className = "nav-group-label";
-    label.textContent = currentGroup;
-    navScroll.appendChild(label);
-  }
-  const item = document.createElement("div");
-  item.className = "nav-item";
-  item.dataset.index = i;
-  item.onclick = ()=>{ showIndex(i); if(window.innerWidth<=820) toggleSidebar(true); };
+/* New Life Rule, replaced */
+drop("New Life Rule","NLR Basics"); drop("New Life Rule","NLR Restrictions");
+sections.push(
+ S("New Life Rule","NLR","New Life Rule (NLR)",[
+  "If your character is killed and their body is disposed of (burned or drowned), they suffer amnesia: they forget how they died, who killed them, and all events leading up to the death. Ongoing scenarios end immediately upon respawn.",
+  {callout:"warn",text:"NLR applies when: the body is burned, the character drowns, Auto-Revive occurs, or an Admin Force-Respawns you."}]),
+ S("New Life Rule","EMS Revival Exception","EMS revival exception",[
+  "You were only knocked unconscious, not killed. You may rejoin the active situation only if it is in the exact same location and within your character's eyesight."])
+);
+drop("Gang RP Basics","NLR for Gangs");
+put(S("Gang RP Basics","NLR for Gangs","New Life Rule for gangs",[
+  "Gang situations follow the city New Life Rule. Once NLR applies to your character, you forget the events that led to your death.",
+  {list:["You may not return to the same active situation","You may not seek revenge based on information from your previous life","You may not immediately return to assist your gang or friends in the same situation"]},
+  {callout:"",text:"Exception: if EMS revived you after you were only knocked unconscious, you may rejoin only at the exact same location and within your character's eyesight."}]),"Gang RP Basics","Fear RP");
 
-  let numText = "";
-  if(s.type==="rule") numText = String(s.num).padStart(2,"0");
-  else if(s.type==="welcome") numText = "—";
-  else if(s.type==="safezone") numText = "SZ";
-  else if(s.type==="punishment") numText = "⚖";
-  else if(s.type==="final") numText = "✓";
-  else if(s.type==="note") numText = "i";
-  else if(s.type==="gangfinal") numText = "✓";
+/* New roleplay rules */
+put(S("Roleplay","Shooting Without Warning","Shooting without warning fire",[
+  "Failing to give an unarmed victim or an ongoing RP situation time to react, by firing a warning shot away from the target (inside or outside a vehicle), counts as Fail RP.",
+  {callout:"warn",text:"Sudden attacks without an established situation or communication count as Random Deathmatch (RDM)."}],"critical"),"Roleplay","RDM");
+put(S("Roleplay","AFK Grinding","AFK grinding",[
+  "Several jobs in the city credit money to your character's account. If you hold a whitelisted job and go AFK to collect the pay, you are terminated from the job, your character is deleted, and its assets are removed.",
+  "Going AFK in the city to complete the minimum time needed to join a gang also counts as AFK grinding."],"critical"),"Roleplay","Job Abuse");
+put(S("Roleplay","Cop Baiting","Cop baiting",[
+  "Cop baiting means manufacturing an incident solely to provoke a gunfight, force an escalation, or create a toxic interaction with law enforcement. Ordinary interactions with police are not cop baiting.",
+  {list:["Verbal harassment and RP disruption: vulgar, degrading, or abusive language aimed at forcing an officer to react or at breaking their Police Roleplay","Unprovoked vehicle interference: ramming, pitting, or brake-checking patrolling police vehicles only to start a chase or confrontation","Low-effort provocation: failing to properly and respectfully act out a scenario you started with the intent of genuine roleplay (\"PureRP\")"]}],"critical"),"Roleplay","Job Abuse");
 
-  const labelText = s.type==="rule" ? s.title
-    : s.type==="welcome" ? "Welcome"
-    : s.type==="safezone" ? "Safe Zones"
-    : s.type==="punishment" ? "Punishment System"
-    : s.type==="final" ? "Final Notice"
-    : s.type==="note" ? s.title
-    : s.type==="gangfinal" ? "Final Notice"
-    : "Section";
+/* Hostage rules, replaced */
+["Hostage Restrictions","Hostage Exchange","Payment Limit"].forEach(l=>drop("Revive, Death & Hostage",l));
+const H="Revive, Death & Hostage";
+[
+ S(H,"Minimum Members","Minimum members and citizens",[
+  {list:["Gangs need at least 5 members to start a hostage situation","Regular citizens are exempt from the 5-member requirement and may continue the situation, but every other hostage rule applies to them too"]}]),
+ S(H,"Time Limit","Situation time limit",["A hostage situation lasts a maximum of 30 minutes."]),
+ S(H,"Cash & Item Limit","Cash and item limit",[
+  "The maximum when taking or demanding cash from, or using, a hostage is ₹50,00,000 (50 lakh).",
+  "If taking or demanding items instead, their combined value must stay within ₹50,00,000. If adding another item would push the total above 50 lakh, you cannot take all of them. You may only take, buy, or exchange items whose combined value stays within the limit."]),
+ S(H,"Hostage Exchange","Hostage exchange",[
+  {list:["Exchange is only allowed when the hostage is a Leader or Co-Leader","If a regular Member is taken hostage, exchange is not allowed"]}]),
+ S(H,"Disconnect / Crash Replacement","Disconnect or crash replacement",[
+  "If the player holding the hostage disconnects because of a crash, a FiveM bug, or a power cut and cannot rejoin, admins provide one replacement player from the gang that started the situation and took the hostage.",
+  {callout:"",text:"Another gang or side cannot demand who the replacement should be."}]),
+ S(H,"Pickup & No Demands","Hostage pickup and no-demand rule",[
+  "After the hostage RP is complete, up to 2 members of the gang may pick up the hostage. At least one must be a Leader or Co-Leader, and they may bring one Member. Only that gang decides who comes.",
+  {list:["The holding gang or the opposing side cannot demand or force specific people to come along","They cannot demand a dance or any specific action","No demands of any kind may be made using the hostage as leverage during the pickup"]}])
+].forEach(e=>sections.splice(sections.findIndex(s=>s.group===H&&s.label==="Illegal Revive Rule"),0,e));
+/* 45-minute references -> 30 */
+sections.forEach(s=>{ if(s.body) s.body=JSON.parse(JSON.stringify(s.body).replace(/45-minute/g,"30-minute")); });
 
-  item.innerHTML = `<span class="n">${numText}</span><span class="lbl">${labelText}</span>`;
-  item.dataset.search = (labelText + " " + (s.body ? JSON.stringify(s.body) : "")).toLowerCase();
-  navScroll.appendChild(item);
-});
+/* ===== CATEGORIES ===== */
+const cats=[
+ {id:"conduct",name:"Community conduct",desc:"How members treat each other, in and out of the city.",groups:["Conduct"]},
+ {id:"roleplay",name:"Roleplay",desc:"RDM, VDM, powergaming, safe zones, and everyday RP standards.",groups:["Roleplay"],extra:["safezone"]},
+ {id:"death",name:"Death & NLR",desc:"What happens after your character goes down.",groups:["New Life Rule"]},
+ {id:"server",name:"Server & staff",desc:"Exploits, spam, staff decisions, and punishments.",groups:["Server Integrity","Staff & Enforcement"],extra:["punishment","final"]},
+ {id:"gang",name:"Gang rules",desc:"Conduct, conflict, gang houses, vehicles, and crashes.",groups:["Gang RP Basics","Gang Conflict","Gang House & Safe Zones","Vehicles & VDM","Combat Logging & Crashes","Other Conduct"],lead:["Gang Rules"]},
+ {id:"war",name:"Gang wars",desc:"War steps, timers, size limits, identity, and timing.",groups:["Gang War Procedure","Membership & Limits","Gang Identity","Timing & Positioning"]},
+ {id:"hostage",name:"Hostage",desc:"Limits, exchange, pickup, and revive rules for hostages.",groups:["Revive, Death & Hostage"]},
+ {id:"police",name:"Police vs gangs",desc:"Officer and gang requirements in NRPD situations.",groups:["NRPD vs Gangs"]},
+ {id:"reports",name:"Reports & penalties",desc:"Evidence, contacting staff, and basic RP penalties.",groups:["Reporting & Staff","Penalties"],extra:["gangfinal"]}
+];
 
-/* ===================== RENDER CARD BODY HELPERS ===================== */
-function renderBody(body){
-  if(!body) return "";
-  return body.map(part=>{
-    if(typeof part === "string"){
-      return `<p>${part}</p>`;
-    } else if(part.list){
-      return `<ul>${part.list.map(li=>`<li>${li}</li>`).join("")}</ul>`;
-    } else if(part.callout !== undefined){
-      const cls = part.callout === "warn" ? "callout warn" : "callout";
-      return `<div class="${cls}">${part.text}</div>`;
-    } else if(part.raw !== undefined){
-      return part.raw;
-    }
-    return "";
-  }).join("");
-}
+/* ===== HELPERS ===== */
+const body=b=>(b||[]).map(p=>typeof p==="string"?`<p>${p}</p>`:p.list?`<ul>${p.list.map(x=>`<li>${x}</li>`).join("")}</ul>`:p.callout!==undefined?`<div class="callout ${p.callout==="warn"?"warn":""}">${p.text}</div>`:p.raw||"").join("");
+const chips=a=>`<div class="chips">${a.map(c=>`<div class="chip">${c}</div>`).join("")}</div>`;
+/* convert legacy raw grids to chips */
+sections.forEach(s=>{ if(s.body) s.body=s.body.map(p=>{ if(p.raw){ const items=[...p.raw.matchAll(/<div class="sz-chip">(.*?)<\/div>/g)].map(m=>m[1]);
+  if(items.length) return {raw:chips(items.map(t=>{const [a,...r]=t.split(" — "); return r.length?`<b>${a}</b>${r.join(" — ")}`:a;}))};
+  const pr=[...p.raw.matchAll(/<div class="lvl">(.*?)<\/div><div class="name">(.*?)<\/div>/g)];
+  if(pr.length) return {raw:chips(pr.map(m=>`<b>${m[1]}</b>${m[2]}`))}; } return p;}); });
 
-function renderCard(s){
-  if(s.type === "rule"){
-    const sevLabel = s.severity === "critical" ? "Zero tolerance" : "Standard";
-    return `
-      <div class="rule-kicker">
-        <span class="rule-index">§${String(s.num).padStart(2,"0")}</span>
-        <span class="rule-category">${s.group}</span>
-        <span class="severity-tag ${s.severity}">${sevLabel}</span>
-      </div>
-      <h1 class="rule-title">${s.title}</h1>
-      <div class="rule-body">${renderBody(s.body)}</div>
-    `;
-  }
-  if(s.type === "welcome"){
-    return `
-      <div class="welcome-block">
-        <div class="rule-kicker"><span class="rule-category">NRRP</span></div>
-        <h1 class="rule-title">Welcome to the city</h1>
-        <div class="rule-body">
-          <p>These rules exist to keep NRRP a safe, respectful, and realistic roleplay environment for everyone. By joining and participating, you're responsible for understanding and following them.</p>
-          <p>Claiming you were unaware of a rule is never accepted as an excuse — read through at your own pace, or jump straight to a section using the list on the left.</p>
-          <div class="tagline">
-            <span>RESPECT</span><span>ROLEPLAY</span><span>RESPONSIBILITY</span>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-  if(s.type === "safezone"){
-    return `
-      <div class="rule-kicker"><span class="rule-category">Roleplay</span></div>
-      <h1 class="rule-title">Safe zones</h1>
-      <div class="rule-body">
-        <p>The following locations are designated safe zones, where RDM, VDM, and unnecessary hostility are never permitted:</p>
-        <div class="safezone-grid">
-          <div class="sz-chip">Medical Centres</div>
-          <div class="sz-chip">Police Departments</div>
-          <div class="sz-chip">Garages</div>
-          <div class="sz-chip">Job Locations</div>
-          <div class="sz-chip">Event Locations</div>
-        </div>
-        <ul>
-          <li>No random shooting or weapon abuse inside a safe zone</li>
-          <li>Do not initiate unnecessary conflict inside a safe zone</li>
-          <li>Do not use a safe zone to escape an active RP situation</li>
-          <li>Do not bait players into a safe zone to dodge RP consequences</li>
-        </ul>
-        <div class="callout">Event locations may carry special rules announced by staff at the time.</div>
-      </div>
-    `;
-  }
-  if(s.type === "punishment"){
-    return `
-      <div class="rule-kicker"><span class="rule-category">Enforcement</span></div>
-      <h1 class="rule-title">Punishment system</h1>
-      <div class="rule-body">
-        <p>Depending on the severity and frequency of a violation, staff may issue any of the following. Severe violations can skip straight to a ban, and repeat violations escalate.</p>
-        <div class="punish-grid">
-          <div class="punish-item"><div class="lvl">Level 1</div><div class="name">Warning</div></div>
-          <div class="punish-item"><div class="lvl">Level 2</div><div class="name">Timeout / Mute</div></div>
-          <div class="punish-item"><div class="lvl">Level 3</div><div class="name">Kick</div></div>
-          <div class="punish-item"><div class="lvl">Level 4</div><div class="name">Temporary Ban</div></div>
-          <div class="punish-item"><div class="lvl">Level 5</div><div class="name">Permanent Ban</div></div>
-        </div>
-        <div class="callout warn">NRRP takes a zero-tolerance approach to serious harassment, discrimination, doxing, real-life threats, NSFW content, scams, and staff impersonation.</div>
-      </div>
-    `;
-  }
-  if(s.type === "final"){
-    return `
-      <div class="rule-kicker"><span class="rule-category">NRRP Staff Team</span></div>
-      <h1 class="rule-title">Respect the city</h1>
-      <div class="rule-body">
-        <p>Staff reserve the right to act on behavior that seriously damages the community, even where it isn't explicitly listed above.</p>
-        <p>These rules exist to protect a serious, realistic, fair, and enjoyable roleplay experience for everyone who calls NRRP home.</p>
-        <div class="callout">Respect the city. Respect the community. Respect the rules.</div>
-      </div>
-    `;
-  }
-  if(s.type === "note"){
-    return `
-      <div class="rule-kicker"><span class="rule-category">${s.group}</span></div>
-      <h1 class="rule-title">${s.title}</h1>
-      <div class="rule-body">${renderBody(s.body)}</div>
-    `;
-  }
-  if(s.type === "gangfinal"){
-    return `
-      <div class="rule-kicker"><span class="rule-category">NRRP Management</span></div>
-      <h1 class="rule-title">Roleplay first. Fair play always.</h1>
-      <div class="rule-body">
-        <p>By participating in NRRP's gang scene, every player agrees to follow these rules. Enforcement is based on evidence, situation context, roleplay quality, and severity.</p>
-        <ul>
-          <li>Do not look for loopholes</li>
-          <li>Do not stop RP to argue</li>
-          <li>Respect other players and staff</li>
-        </ul>
-        <div class="callout warn">Roleplay first. Fair play always.</div>
-      </div>
-    `;
-  }
-  return "";
-}
-
-/* ===================== STATE / NAVIGATION ===================== */
-let current = 0;
-const mount = document.getElementById("cardMount");
-const progressFill = document.getElementById("progressFill");
-const progressCount = document.getElementById("progressCount");
-
-function showIndex(i){
-  current = Math.max(0, Math.min(sections.length-1, i));
-  mount.innerHTML = `<div class="rule-card visible">${renderCard(sections[current])}</div>`;
-
-  // progress based on rule position among rules, fallback to overall index
-  const s = sections[current];
-  const pct = ((current+1)/sections.length)*100;
-  progressFill.style.width = pct + "%";
-  if(s.type === "rule"){
-    progressCount.textContent = `Rule ${s.num} of ${totalRules}`;
-  } else {
-    progressCount.textContent = `Section ${current+1} of ${sections.length}`;
-  }
-
-  document.querySelectorAll(".nav-item").forEach(el=>{
-    el.classList.toggle("active", parseInt(el.dataset.index) === current);
+const special={
+ safezone:{title:"Safe zones",body:["The following locations are safe zones, where RDM, VDM, and unnecessary hostility are never permitted.",{raw:chips(["Medical Centres","Police Departments","Garages","Job Locations","Event Locations"])},{list:["No random shooting or weapon abuse inside a safe zone","Do not start unnecessary conflict inside a safe zone","Do not use a safe zone to escape an active RP situation","Do not bait players into a safe zone to dodge RP consequences"]},{callout:"",text:"Event locations may carry special rules announced by staff at the time."}],sev:"critical",sub:"Roleplay"},
+ punishment:{title:"Punishment system",body:["Staff pick a level based on severity and frequency. Severe violations can skip straight to a ban, and repeat violations escalate.",{raw:chips(["<b>Level 1</b>Warning","<b>Level 2</b>Timeout / Mute","<b>Level 3</b>Kick","<b>Level 4</b>Temporary Ban","<b>Level 5</b>Permanent Ban"])},{callout:"warn",text:"Zero tolerance applies to serious harassment, discrimination, doxing, real-life threats, NSFW content, scams, and staff impersonation."}],sev:"critical",sub:"Staff & Enforcement"},
+ final:{title:"Staff discretion",body:["Staff may act on behavior that seriously damages the community, even where it isn't listed here.",{callout:"",text:"Respect the city. Respect the community. Respect the rules."}],sev:"standard",sub:"Staff & Enforcement"},
+ gangfinal:{title:"Agreement to gang rules",body:["By taking part in the gang scene, every player agrees to follow these rules. Enforcement is based on evidence, situation context, roleplay quality, and severity.",{list:["Do not look for loopholes","Do not stop RP to argue","Respect other players and staff"]}],sev:"standard",sub:"Reporting & Staff"}
+};
+const entriesFor=c=>{
+  const out=[];
+  sections.forEach(s=>{
+    if(s.type==="rule"||s.type==="note"){ if(c.groups.includes(s.group)||(c.lead&&c.lead.includes(s.group))) out.push({sub:s.group,title:s.title,body:s.body,sev:s.severity||"standard",isNew:s.isNew}); }
+    else if(c.extra&&c.extra.includes(s.type)){ const sp=special[s.type]; out.push({sub:sp.sub,title:sp.title,body:sp.body,sev:sp.sev}); }
   });
-  const activeEl = document.querySelector(".nav-item.active");
-  if(activeEl) activeEl.scrollIntoView({block:"nearest"});
+  return out;
+};
+const row=(e,open)=>`<details class="hit"${open?" open":""}><summary><span class="dot ${e.sev}"></span>${e.title}${e.sev==="critical"?'<span class="tag">Zero tolerance</span>':""}${e.isNew?'<span class="new">Updated</span>':""}</summary><div class="body">${body(e.body)}</div></details>`;
+const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,"-");
 
-  document.getElementById("prevBtn").disabled = current === 0;
-  document.getElementById("nextBtn").disabled = current === sections.length-1;
-  document.getElementById("nextBtn").textContent = current === sections.length-1 ? "End" : "Next →";
+/* ===== VIEWS ===== */
+const view=document.getElementById("view"), tabs=document.getElementById("tabs"), q=document.getElementById("q");
+tabs.innerHTML=cats.map(c=>`<button data-id="${c.id}" onclick="location.hash='${c.id}'">${c.name}</button>`).join("");
 
-  window.scrollTo({top:0, behavior:"instant"});
+function home(){
+  view.innerHTML=`<div class="hero"><h1>City rules</h1><p>Pick a category, or search above. Every rule applies to everyone in NRRP, and not knowing a rule is never an excuse.</p></div>
+  <div class="grid">${cats.map(c=>`<button class="tile" onclick="location.hash='${c.id}'"><h3>${c.name}</h3><p>${c.desc}</p><small>${entriesFor(c).length} rules</small></button>`).join("")}</div>`;
 }
-
-function go(delta){
-  showIndex(current + delta);
+function category(c){
+  const es=entriesFor(c), subs=[...new Set(es.map(e=>e.sub))];
+  view.innerHTML=`<div class="cathead"><h1>${c.name}</h1><p>${c.desc}</p></div>
+  <div class="layout"><nav class="toc" aria-label="In this category">${subs.map(s=>`<a href="#${c.id}" onclick="document.getElementById('${slug(s)}').scrollIntoView();return false">${s}</a>`).join("")}</nav>
+  <div>${subs.map(s=>`<section class="sub" id="${slug(s)}"><h2>${s}</h2>${es.filter(e=>e.sub===s).map(e=>row(e,es.length<=3)).join("")}</section>`).join("")}</div></div>`;
 }
-
-function handleSearch(query){
-  const q = query.trim().toLowerCase();
-  document.querySelectorAll(".nav-item").forEach(el=>{
-    if(!q){ el.style.display = "flex"; return; }
-    el.style.display = el.dataset.search.includes(q) ? "flex" : "none";
-  });
+function search(t){
+  const hits=[]; cats.forEach(c=>entriesFor(c).forEach(e=>{ if((e.title+JSON.stringify(e.body)).toLowerCase().includes(t)) hits.push({c,e}); }));
+  tabs.querySelectorAll("button").forEach(b=>b.removeAttribute("aria-current"));
+  view.innerHTML=`<div class="cathead"><h1>Search</h1><p>${hits.length} result${hits.length===1?"":"s"} for “${t.replace(/</g,"&lt;")}”</p></div><div class="results">${hits.length?hits.map(h=>`<div class="hit-cat">${h.c.name} · ${h.e.sub}</div>${row(h.e,hits.length<=4)}`).join(""):'<div class="empty">No rules match. Try a shorter word, like “hostage” or “NLR”.</div>'}</div>`;
 }
-
-function toggleSidebar(forceClose){
-  const sb = document.getElementById("sidebar");
-  const bd = document.getElementById("backdrop");
-  if(forceClose){ sb.classList.remove("open"); bd.classList.remove("open"); return; }
-  sb.classList.toggle("open");
-  bd.classList.toggle("open");
+function route(){
+  const id=location.hash.slice(1), c=cats.find(x=>x.id===id);
+  q.value="";
+  tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",b.dataset.id===id));
+  c?category(c):home(); window.scrollTo(0,0);
 }
-
-document.addEventListener("keydown", (e)=>{
-  if(e.key === "ArrowRight") go(1);
-  if(e.key === "ArrowLeft") go(-1);
-});
-
-showIndex(0);
+q.addEventListener("input",()=>{const t=q.value.trim().toLowerCase(); t?search(t):route();});
+addEventListener("hashchange",route); route();
 </script>
-
 </body>
 </html>
